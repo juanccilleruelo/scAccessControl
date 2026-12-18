@@ -1,0 +1,27 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Depurar scLauncher",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build scLauncher (Debug)",
+      "program": "${workspaceFolder}\\src\\scLauncher\\bin\\Debug\\net10.0-windows\\win-x64\\scLauncher.dll",
+      "cwd": "${workspaceFolder}\\src\\scLauncher",
+      "console": "internalConsole",
+      "stopAtEntry": false,
+      "justMyCode": true
+    },
+    {
+      "name": "Depurar scManager",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build scManager (Debug)",
+      "program": "${workspaceFolder}\\src\\scManager\\bin\\Debug\\net10.0-windows\\win-x64\\scManager.dll",
+      "cwd": "${workspaceFolder}\\src\\scManager",
+      "console": "internalConsole",
+      "stopAtEntry": false,
+      "justMyCode": true
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+# Arquitectura inicial
+
+## Componentes
+
+| Componente | Responsabilidad |
+| --- | --- |
+| `scLauncher` | Punto de entrada de usuarios. En la siguiente etapa consultará el estado compartido antes de iniciar el ejecutable objetivo. |
+| `scManager` | Consola administrativa. Más adelante configurará y coordinará el mantenimiento. |
+| `scAccessControl.Core` | Lógica independiente de la UI: configuración, estado de mantenimiento, validaciones, auditoría y contratos para integración Windows. |
+| `scAccessControl.Core.Tests` | Pruebas de la lógica compartida sin requerir sesiones RDS. |
+
+## Límites
+
+- Las aplicaciones WinForms usan `net10.0-windows`, se destinan a `win-x64` y se publicarán autocontenidas.
+- La biblioteca compartida permanece libre de interfaz para poder probar la lógica de forma aislada.
+- El acceso al INI, al filesystem y a APIs RDS se encapsulará tras contratos testeables; las reglas de negocio no invocarán directamente la UI ni P/Invoke.
+- El cierre de procesos y los avisos RDS se incorporarán sólo en la etapa de integración correspondiente.
+
+## Decisiones vigentes
+
+- Se utiliza WinForms construido en código; no se depende del diseñador de Visual Studio.
+- `scManager` será el componente administrativo. La elevación se aplicará cuando se incorporen operaciones que realmente la requieran.
+- La ruta del INI compartido y sus ACL siguen pendientes de la decisión del operador.
+
+## Evolución excluida de esta versión
+
+NTFS/AppLocker, servicios Windows y Programador de tareas se documentarán como evoluciones, pero no forman parte de la implementación inicial.
