@@ -20,7 +20,7 @@ Este documento es el plan vivo del producto. Las etapas se marcarán al completa
 
 - [ ] **2. Entrega mínima: configuración e inicio controlado**
   - Definir configuración validada de la aplicación objetivo y del INI compartido.
-  - Implementar lectura del estado `ACTIVA=Y|N` con fallo seguro.
+  - Implementar lectura del estado `Active=Y|N` con fallo seguro.
   - Implementar escritura recuperable: temporal, reemplazo atómico cuando el recurso lo permita y copia de recuperación.
   - Implementar `scLauncher`: iniciar la aplicación sólo con estado activo y mostrar aviso de mantenimiento en caso contrario.
   - Añadir pruebas de estados válidos, ausentes, inválidos y errores de lectura/escritura.
@@ -66,3 +66,4 @@ Este documento es el plan vivo del producto. Las etapas se marcarán al completa
 | 2026-12-18 | Creación del plan inicial a partir de los requisitos del producto. |
 | 2026-12-18 | Inicio de la etapa 1: creación de la base de la solución. |
 | 2026-12-18 | Base creada y publicaciones self-contained verificadas; pendiente validar la ejecución de pruebas fuera del entorno automatizado. |
+| 2026-12-19 | Implementación inicial de scLauncher: creación y corrección de `scLauncher.ini`, con `Active` y `Program`. |

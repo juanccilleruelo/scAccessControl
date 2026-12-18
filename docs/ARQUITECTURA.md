@@ -22,6 +22,12 @@
 - `scManager` será el componente administrativo. La elevación se aplicará cuando se incorporen operaciones que realmente la requieran.
 - La ruta del INI compartido y sus ACL siguen pendientes de la decisión del operador.
 
+## Configuración mínima de scLauncher
+
+Durante esta primera versión, `scLauncher.ini` se crea junto al ejecutable para facilitar la prueba local. Incluye `Active=Y|N` y `Program=<ruta completa>`, con una línea de ayuda anterior a cada opción. El valor inicial de `Program` es el Bloc de notas de Windows.
+
+Una configuración ausente o incorrecta se reescribe con valores seguros. La futura configuración administrada y compartida deberá sustituir esta ubicación local, con ACL de sólo lectura para los usuarios.
+
 ## Evolución excluida de esta versión
 
 NTFS/AppLocker, servicios Windows y Programador de tareas se documentarán como evoluciones, pero no forman parte de la implementación inicial.
