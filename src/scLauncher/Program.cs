@@ -16,11 +16,23 @@ internal static class Program
             var defaultProgramPath = Path.Combine(Environment.SystemDirectory, "notepad.exe");
             var configuration = new LauncherConfigurationService().LoadOrCreate(iniPath, defaultProgramPath);
 
+            var iconUpdated = ShortcutIconUpdater.UpdateLocalShortcuts(configuration.ProgramPath);
+
             if (!configuration.IsActive)
             {
                 MessageBox.Show(
                     $"La aplicación no está disponible porque se encuentra en mantenimiento.\n\n" +
                     $"Previsión de disponibilidad:\n{configuration.AvailabilityText}",
+                    "scLauncher",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information);
+                return;
+            }
+
+            if (iconUpdated)
+            {
+                MessageBox.Show(
+                    "Icono actualizado. Vuelve a abrir el acceso directo para iniciar la aplicación.",
                     "scLauncher",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Information);

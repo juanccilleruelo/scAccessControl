@@ -64,6 +64,12 @@ El asset de la Release se publica **sin firma**. El certificado local de desarro
 
 No se recomienda desactivar SmartScreen ni las políticas de Windows.
 
+## Icono de los accesos directos
+
+Al arrancar, `scLauncher` busca los accesos directos `.lnk` de su misma carpeta cuyo destino sea `scLauncher.exe` y les asigna como icono el ejecutable configurado en `Program` (`Program,0`). La actualización se hace en el primer arranque posterior a la creación del acceso directo, no en el instante de crearlo, y no requiere permisos de administrador si la carpeta es escribible por el usuario.
+
+Solo afecta a accesos directos de esa carpeta que apunten a `scLauncher.exe`. Los accesos directos del Escritorio o del Menú Inicio no se tocan; los anclados a la barra de tareas pueden requerir desanclar y volver a anclar porque Windows cachea el icono. La comprobación se repite en cada arranque, por lo que el icono sigue los cambios de `Program`. Si el icono se actualiza y `Active=Y`, se muestra el aviso «Icono actualizado. Vuelve a abrir el acceso directo para iniciar la aplicación.» y no se inicia el programa en ese arranque; con `Active=N` se muestra el aviso de mantenimiento.
+
 ## Desarrollo local y firma (opcional)
 
 Estos scripts se mantienen para pruebas en este equipo. No forman parte de la publicación en GitHub.

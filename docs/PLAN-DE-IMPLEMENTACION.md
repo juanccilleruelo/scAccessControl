@@ -71,3 +71,4 @@ Este documento es el plan vivo del producto. Las etapas se marcarán al completa
 | 2026-12-19 | Publicación de scLauncher unificada en `scripts\Publish-ScLauncher.ps1`: publica, firma y verifica `dist\scLauncher\scLauncher.exe`. |
 | 2026-12-19 | Corregida la etiqueta de integridad del EXE de distribución (Baja → Media): era la causa de la advertencia repetida de Abrir archivo y del fallo de arranque en `%TEMP%`. El script de publicación normaliza la etiqueta en cada entrega. |
 | 2026-12-22 | Añadido flujo de Release en GitHub: `scripts\release\GenerateAsset.ps1` genera un único `scLauncher.exe` autocontenido sin firma local y las notas desde la Release anterior; `PublishAsset.ps1` valida y sube el asset. |
+| 2026-12-22 | scLauncher sincroniza al arrancar el icono de los accesos directos `.lnk` de su carpeta que apuntan a él con el icono de `Program`. |

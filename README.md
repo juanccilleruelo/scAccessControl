@@ -43,7 +43,7 @@ Al arrancar, `scLauncher` busca `scLauncher.ini` en la misma carpeta que el ejec
 5. Con `Active=Y`, inicia el programa indicado en `Program` con `UseShellExecute` y con el directorio del propio programa como directorio de trabajo. En esta versión no se le pasan argumentos.
 6. Si no puede leer la configuración o iniciar el programa, muestra un mensaje de error.
 
-La escritura del INI se hace mediante un archivo temporal y un reemplazo posterior, para no dejar la configuración a medias. Si el archivo contiene la clave antigua `Disponibility`, se migra a `Availability` sin perder el texto.
+Además, al arrancar busca los accesos directos `.lnk` de su misma carpeta cuyo destino sea `scLauncher.exe` y les asigna el icono del ejecutable configurado en `Program`. La actualización ocurre en el primer arranque posterior a crear el acceso directo, no en el instante de crearlo, y no necesita permisos de administrador si la carpeta es escribible por el usuario. Si el icono se actualiza y `Active=Y`, muestra el aviso «Icono actualizado. Vuelve a abrir el acceso directo para iniciar la aplicación.» y no inicia el programa en ese arranque; el siguiente arranque ya lo inicia. Con `Active=N` se muestra el aviso de mantenimiento.
 
 ### Configuración: `scLauncher.ini`
 
