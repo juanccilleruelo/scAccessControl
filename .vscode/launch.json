@@ -5,7 +5,7 @@
       "name": "Depurar scLauncher",
       "type": "coreclr",
       "request": "launch",
-      "preLaunchTask": "build scLauncher (Debug)",
+      "preLaunchTask": "compilar y firmar scLauncher localmente",
       "program": "${workspaceFolder}\\src\\scLauncher\\bin\\Debug\\net10.0-windows\\win-x64\\scLauncher.dll",
       "cwd": "${workspaceFolder}\\src\\scLauncher",
       "console": "internalConsole",

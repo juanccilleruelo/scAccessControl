@@ -66,4 +66,8 @@ Este documento es el plan vivo del producto. Las etapas se marcarán al completa
 | 2026-12-18 | Creación del plan inicial a partir de los requisitos del producto. |
 | 2026-12-18 | Inicio de la etapa 1: creación de la base de la solución. |
 | 2026-12-18 | Base creada y publicaciones self-contained verificadas; pendiente validar la ejecución de pruebas fuera del entorno automatizado. |
-| 2026-12-19 | Implementación inicial de scLauncher: creación y corrección de `scLauncher.ini`, con `Active` y `Program`. |
+| 2026-12-19 | Implementación inicial de scLauncher: creación y corrección de `scLauncher.ini`, con `Active`, `Program` y `Availability`. |
+| 2026-12-19 | Añadida firma local de desarrollo; el editor se identifica en este equipo. Documentada la diferencia entre el aviso de MOTW y SmartScreen. |
+| 2026-12-19 | Publicación de scLauncher unificada en `scripts\Publish-ScLauncher.ps1`: publica, firma y verifica `dist\scLauncher\scLauncher.exe`. |
+| 2026-12-19 | Corregida la etiqueta de integridad del EXE de distribución (Baja → Media): era la causa de la advertencia repetida de Abrir archivo y del fallo de arranque en `%TEMP%`. El script de publicación normaliza la etiqueta en cada entrega. |
+| 2026-12-22 | Añadido flujo de Release en GitHub: `scripts\release\GenerateAsset.ps1` genera un único `scLauncher.exe` autocontenido sin firma local y las notas desde la Release anterior; `PublishAsset.ps1` valida y sube el asset. |

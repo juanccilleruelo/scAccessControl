@@ -15,14 +15,64 @@ dotnet build .\scAccessControl.sln --configuration Release
 dotnet test .\scAccessControl.sln --configuration Release
 ```
 
-La publicación de cada aplicación será autocontenida para Windows x64:
+La publicación de cada aplicación será autocontenida para Windows x64. Para `scLauncher` usa el flujo de publicación en GitHub descrito abajo; para `scManager`:
 
 ```powershell
-dotnet publish .\src\scLauncher\scLauncher.csproj --configuration Release
 dotnet publish .\src\scManager\scManager.csproj --configuration Release
 ```
 
 Los proyectos ya incluyen `RuntimeIdentifier=win-x64` y publicación autocontenida. La salida se validará antes de distribuirla.
+
+## Publicación de scLauncher en GitHub
+
+El artefacto de distribución es un único `scLauncher.exe` autocontenido para Windows x64. No necesita .NET instalado en el equipo de destino.
+
+Flujo:
+
+1. Confirma todos los cambios y súbelos a la rama (`git add -A`, `git commit`, `git push`). Los scripts exigen el árbol de trabajo limpio para que la Release corresponda exactamente a un commit.
+2. Ejecuta `scripts\release\GenerateAsset.cmd` (o la tarea de VS Code equivalente). El script:
+   - publica `scLauncher` con `dotnet publish` como aplicación autocontenida de archivo único para `win-x64`;
+   - copia únicamente `scLauncher.exe` a `bin\Deliverables\scLauncher\vX.Y.Z\`;
+   - genera `release-notes.md` con los commits desde la Release anterior;
+   - genera `asset-manifest.json` con el commit, el hash y las rutas del asset.
+3. Ejecuta `scripts\release\PublishAsset.cmd`. El script:
+   - valida el manifiesto, el commit, el árbol limpio y el SHA-256 del asset;
+   - crea o actualiza el tag `vX.Y.Z` y lo sube a `origin`;
+   - crea la Release si no existe, actualiza título y notas si ya existe y sube `scLauncher.exe` como asset.
+
+La versión se calcula automáticamente a partir de la última Release/tag `vX.Y.Z`: si la última es `v1.0.0`, la siguiente es `v1.0.1`; si no hay ninguna, se usa `v1.0.0`. Para forzar una versión concreta:
+
+```powershell
+scripts\release\GenerateAsset.cmd -Version 1.2.0
+```
+
+Para ver las novedades desde la última Release sin generar ni publicar nada:
+
+```powershell
+scripts\release\GenerateReport.cmd
+```
+
+`PublishAsset.ps1` usa GitHub CLI (`gh`). Si no está instalada, intenta instalarla con `winget`; si no hay sesión de GitHub, abre el acceso web una vez. No usa `GITHUB_TOKEN` ni variables de entorno.
+
+El asset de la Release se publica **sin firma**. El certificado local de desarrollo solo es de confianza en el equipo donde se creó y no debe usarse para distribuir. El ejecutable es autocontenido y arranca en Windows 10/11 x64 compatible con .NET 10 sin instalar .NET.
+
+### Avisos de Windows
+
+- **SmartScreen («Windows protegió tu PC»)**: puede aparecer la primera vez que se ejecuta el EXE descargado de GitHub porque no está firmado por una autoridad certificadora. Se puede continuar con «Más información» → «Ejecutar de todos modos». Para eliminarlo hace falta un certificado de firma de código emitido por una CA.
+- **«Advertencia de seguridad de Abrir archivo»** (incluye «No se pudo comprobar el editor»): aparece cuando el archivo tiene marca de Internet (`Zone.Identifier`, MOTW) o procede de una ubicación no confiable. Se repite mientras la marca siga ahí. La firma local no elimina el aviso; para una copia de prueba se puede desbloquear con `Unblock-File` o «Propiedades → Desbloquear».
+- **Etiqueta de integridad Baja**: en entornos de compilación con sandbox, los archivos locales pueden heredar la etiqueta obligatoria «Nivel obligatorio bajo». GitHub no conserva esa marca NTFS al subir el asset. Si pruebas localmente un archivo generado y aparece el aviso, cópialo a una carpeta normal o descárgalo de la Release; el asset publicado no tiene esa marca.
+
+No se recomienda desactivar SmartScreen ni las políticas de Windows.
+
+## Desarrollo local y firma (opcional)
+
+Estos scripts se mantienen para pruebas en este equipo. No forman parte de la publicación en GitHub.
+
+- `scripts\Publish-ScLauncher.ps1`: publica en un directorio temporal, firma con el certificado local y sustituye `dist\scLauncher\scLauncher.exe`. La tarea de VS Code asociada es la de publicación local.
+- `scripts\Sign-LocalBuild.ps1`: crea, si es necesario, un certificado de desarrollo no exportable en `CurrentUser\My`, lo confía en `Root` y `TrustedPublisher` de `CurrentUser` con `-TrustCertificate` y firma las salidas existentes de `scLauncher`.
+- `scripts\Trust-LocalDevelopmentCertificateForMachine.ps1`: confía el certificado local para todos los usuarios del equipo (`LocalMachine`). Requiere administrador y la huella está fijada en el script; hay que actualizarla si se renueva el certificado.
+
+`Get-AuthenticodeSignature` devuelve `Valid` solo en el equipo donde el certificado local está confiado. En otro equipo no es de confianza y el editor no se verifica; por eso este certificado no sirve para distribuir.
 
 ## Notas de la base técnica
 

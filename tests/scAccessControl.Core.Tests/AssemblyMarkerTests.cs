@@ -21,10 +21,13 @@ public sealed class AssemblyMarkerTests
 
         Assert.True(configuration.IsActive);
         Assert.Equal(Path.GetFullPath(programPath), configuration.ProgramPath);
+        Assert.Equal(LauncherConfigurationService.DefaultAvailabilityText, configuration.AvailabilityText);
         Assert.Contains("; Active:", File.ReadAllText(iniPath));
         Assert.Contains("Active=Y", File.ReadAllText(iniPath));
         Assert.Contains("; Program:", File.ReadAllText(iniPath));
         Assert.Contains($"Program={Path.GetFullPath(programPath)}", File.ReadAllText(iniPath));
+        Assert.Contains("; Availability:", File.ReadAllText(iniPath));
+        Assert.Contains("Availability=en breve", File.ReadAllText(iniPath));
     }
 
     [Fact]
@@ -33,12 +36,15 @@ public sealed class AssemblyMarkerTests
         using var directory = new TemporaryDirectory();
         var iniPath = Path.Combine(directory.Path, "scLauncher.ini");
         var programPath = CreateProgramFile(directory.Path);
-        File.WriteAllText(iniPath, $"Active=N{Environment.NewLine}Program={programPath}{Environment.NewLine}");
+        File.WriteAllText(
+            iniPath,
+            $"Active=N{Environment.NewLine}Program={programPath}{Environment.NewLine}Availability=mañana por la mañana{Environment.NewLine}");
 
         var configuration = new LauncherConfigurationService().LoadOrCreate(iniPath, programPath);
 
         Assert.False(configuration.IsActive);
         Assert.Equal(Path.GetFullPath(programPath), configuration.ProgramPath);
+        Assert.Equal("mañana por la mañana", configuration.AvailabilityText);
     }
 
     [Fact]
@@ -53,8 +59,27 @@ public sealed class AssemblyMarkerTests
 
         Assert.True(configuration.IsActive);
         Assert.Equal(Path.GetFullPath(programPath), configuration.ProgramPath);
+        Assert.Equal(LauncherConfigurationService.DefaultAvailabilityText, configuration.AvailabilityText);
         Assert.Contains("Active=Y", File.ReadAllText(iniPath));
         Assert.Contains($"Program={Path.GetFullPath(programPath)}", File.ReadAllText(iniPath));
+        Assert.Contains("Availability=en breve", File.ReadAllText(iniPath));
+    }
+
+    [Fact]
+    public void Legacy_disponibility_value_is_migrated_without_losing_its_text()
+    {
+        using var directory = new TemporaryDirectory();
+        var iniPath = Path.Combine(directory.Path, "scLauncher.ini");
+        var programPath = CreateProgramFile(directory.Path);
+        File.WriteAllText(
+            iniPath,
+            $"Active=N{Environment.NewLine}Program={programPath}{Environment.NewLine}Disponibility=a las 17:00{Environment.NewLine}");
+
+        var configuration = new LauncherConfigurationService().LoadOrCreate(iniPath, programPath);
+
+        Assert.Equal("a las 17:00", configuration.AvailabilityText);
+        Assert.Contains("Availability=a las 17:00", File.ReadAllText(iniPath));
+        Assert.DoesNotContain("Disponibility=", File.ReadAllText(iniPath));
     }
 
     private static string CreateProgramFile(string directory)

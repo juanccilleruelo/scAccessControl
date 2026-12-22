@@ -19,7 +19,8 @@ internal static class Program
             if (!configuration.IsActive)
             {
                 MessageBox.Show(
-                    "La aplicación no está disponible porque se encuentra en mantenimiento.",
+                    $"La aplicación no está disponible porque se encuentra en mantenimiento.\n\n" +
+                    $"Previsión de disponibilidad:\n{configuration.AvailabilityText}",
                     "scLauncher",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Information);

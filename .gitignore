@@ -23,6 +23,12 @@ mono_crash.*
 [Rr]elease/
 [Rr]eleases/
 
+# Scripts de publicacion de assets: no son salidas de compilacion Release
+!scripts/release/
+!scripts/release/**
+!scripts/releases/
+!scripts/releases/**
+
 [Dd]ebug/x64/
 [Dd]ebugPublic/x64/
 [Rr]elease/x64/
@@ -427,3 +433,4 @@ FodyWeavers.xsd
 
 # SDK state redirected to the workspace by automated validation
 .dotnet-cli/
+dist/

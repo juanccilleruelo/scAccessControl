@@ -5,7 +5,7 @@ namespace ScAccessControl.Core;
 /// <summary>
 /// Configuración mínima que usa scLauncher para decidir si inicia el programa objetivo.
 /// </summary>
-public sealed record LauncherConfiguration(bool IsActive, string ProgramPath);
+public sealed record LauncherConfiguration(bool IsActive, string ProgramPath, string AvailabilityText);
 
 /// <summary>
 /// Lee, valida y crea el archivo INI mínimo de scLauncher.
@@ -14,6 +14,9 @@ public sealed class LauncherConfigurationService
 {
     public const string ActiveKey = "Active";
     public const string ProgramKey = "Program";
+    public const string AvailabilityKey = "Availability";
+    private const string LegacyAvailabilityKey = "Disponibility";
+    public const string DefaultAvailabilityText = "en breve";
 
     public LauncherConfiguration LoadOrCreate(string iniPath, string defaultProgramPath)
     {
@@ -25,7 +28,7 @@ public sealed class LauncherConfigurationService
 
         if (!File.Exists(iniPath))
         {
-            var createdConfiguration = new LauncherConfiguration(true, defaultProgram);
+            var createdConfiguration = new LauncherConfiguration(true, defaultProgram, DefaultAvailabilityText);
             WriteConfiguration(iniPath, createdConfiguration);
             return createdConfiguration;
         }
@@ -33,12 +36,17 @@ public sealed class LauncherConfigurationService
         var values = ReadValues(iniPath);
         var hasValidActiveValue = TryReadActiveValue(values, out var isActive);
         var hasValidProgramValue = TryReadProgramPath(values, out var programPath);
+        var hasValidAvailabilityText = TryReadAvailabilityText(values, AvailabilityKey, out var availabilityText);
+        var usesLegacyAvailabilityKey = !hasValidAvailabilityText
+            && TryReadAvailabilityText(values, LegacyAvailabilityKey, out availabilityText);
+        hasValidAvailabilityText |= usesLegacyAvailabilityKey;
 
         var configuration = new LauncherConfiguration(
             hasValidActiveValue ? isActive : true,
-            hasValidProgramValue ? programPath : defaultProgram);
+            hasValidProgramValue ? programPath : defaultProgram,
+            hasValidAvailabilityText ? availabilityText : DefaultAvailabilityText);
 
-        if (!hasValidActiveValue || !hasValidProgramValue)
+        if (!hasValidActiveValue || !hasValidProgramValue || !hasValidAvailabilityText || usesLegacyAvailabilityKey)
         {
             WriteConfiguration(iniPath, configuration);
         }
@@ -100,6 +108,17 @@ public sealed class LauncherConfigurationService
             && (programPath = NormalizeExistingProgramPath(value) ?? string.Empty).Length > 0;
     }
 
+    private static bool TryReadAvailabilityText(
+        IReadOnlyDictionary<string, string> values,
+        string key,
+        out string availabilityText)
+    {
+        availabilityText = string.Empty;
+        return values.TryGetValue(key, out var value)
+            && !string.IsNullOrWhiteSpace(value)
+            && (availabilityText = value.Trim()).Length > 0;
+    }
+
     private static string? NormalizeExistingProgramPath(string value)
     {
         var candidate = value.Trim().Trim('"');
@@ -127,6 +146,8 @@ public sealed class LauncherConfigurationService
             $"{ActiveKey}={(configuration.IsActive ? "Y" : "N")}",
             "; Program: ruta completa del programa que se iniciará cuando Active=Y.",
             $"{ProgramKey}={configuration.ProgramPath}",
+            "; Availability: texto que se muestra durante el mantenimiento.",
+            $"{AvailabilityKey}={configuration.AvailabilityText}",
             string.Empty);
 
         var temporaryPath = Path.Combine(directory, $".{Path.GetFileName(iniPath)}.{Guid.NewGuid():N}.tmp");

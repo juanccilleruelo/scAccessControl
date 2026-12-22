@@ -12,10 +12,7 @@
         "Debug"
       ],
       "problemMatcher": "$msCompile",
-      "group": {
-        "kind": "build",
-        "isDefault": true
-      }
+      "group": "none"
     },
     {
       "label": "build scLauncher (Debug)",
@@ -53,6 +50,91 @@
       ],
       "problemMatcher": "$msCompile",
       "group": "test"
+    },
+    {
+      "label": "compilar y firmar scLauncher localmente",
+      "type": "process",
+      "command": "pwsh",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}\\scripts\\Sign-LocalBuild.ps1",
+        "-TrustCertificate"
+      ],
+      "dependsOn": "build scLauncher (Debug)",
+      "dependsOrder": "sequence",
+      "problemMatcher": []
+    },
+    {
+      "label": "compilar solución y firmar scLauncher (Debug)",
+      "type": "process",
+      "command": "pwsh",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-Command",
+        "dotnet build '${workspaceFolder}\\scAccessControl.sln' --configuration Debug; if ($LASTEXITCODE -eq 0) { & '${workspaceFolder}\\scripts\\Sign-LocalBuild.ps1' -TrustCertificate }"
+      ],
+      "problemMatcher": "$msCompile",
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      }
+    },
+    {
+      "label": "publicar scLauncher localmente (Release, firmado)",
+      "type": "process",
+      "command": "pwsh",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}\\scripts\\Publish-ScLauncher.ps1"
+      ],
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "preparar asset de scLauncher para GitHub",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}\\scripts\\release\\GenerateAsset.ps1"
+      ],
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "publicar asset de scLauncher en GitHub",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}\\scripts\\release\\PublishAsset.ps1"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "ver novedades de scLauncher desde el último asset",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}\\scripts\\release\\GenerateReport.ps1"
+      ],
+      "problemMatcher": []
     }
   ]
 }

@@ -24,7 +24,9 @@
 
 ## Configuración mínima de scLauncher
 
-Durante esta primera versión, `scLauncher.ini` se crea junto al ejecutable para facilitar la prueba local. Incluye `Active=Y|N` y `Program=<ruta completa>`, con una línea de ayuda anterior a cada opción. El valor inicial de `Program` es el Bloc de notas de Windows.
+Durante esta primera versión, `scLauncher.ini` se crea junto al ejecutable para facilitar la prueba local. Incluye `Active=Y|N`, `Program=<ruta completa>` y `Availability=<texto libre>`, con una línea de ayuda anterior a cada opción. El valor inicial de `Program` es el Bloc de notas de Windows y el de `Availability` es `en breve`.
+
+Cuando `Active=N`, `scLauncher` no inicia el programa y muestra el texto de `Availability` como previsión de disponibilidad. No se interpreta como una fecha: admite mensajes como `En diez minutos`, `a las 17:00`, `en cuanto sea posible` o `mañana`.
 
 Una configuración ausente o incorrecta se reescribe con valores seguros. La futura configuración administrada y compartida deberá sustituir esta ubicación local, con ACL de sólo lectura para los usuarios.
 
